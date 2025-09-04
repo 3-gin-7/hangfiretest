@@ -56,4 +56,3 @@ nunit-*.xml
 **/notes.txt
 
 **/appsettings.Development.json
-*.Development.json
