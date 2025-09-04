@@ -1,8 +1,19 @@
+using Hangfire;
+using Hangfire.InMemory;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+builder.Services.AddHangfire(_ =>
+{
+    _.UseSimpleAssemblyNameTypeSerializer().UseRecommendedSerializerSettings()
+    .UseInMemoryStorage();
+});
+
+builder.Services.AddHangfireServer();
 
 var app = builder.Build();
 
@@ -14,28 +25,13 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-var summaries = new[]
+app.MapGet("/ping", () => Results.Ok("Pong"));
+app.MapGet("/job", (IBackgroundJobClient bgClient) =>
 {
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+    Console.WriteLine($"{DateTime.UtcNow} - Scheduling job from request");
+    bgClient.Schedule(() => Console.WriteLine($"{DateTime.UtcNow} - Hello from bg client"), TimeSpan.FromSeconds(1));
 
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+    return Results.Ok("ok");
+});
 
 app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}

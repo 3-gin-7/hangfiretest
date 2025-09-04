@@ -4,3 +4,10 @@ GET {{Api_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+Get {{Api_HostAddress}}/ping
+
+
+###
+
+Get {{Api_HostAddress}}/job
